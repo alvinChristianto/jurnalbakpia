@@ -4,6 +4,7 @@ namespace App\Filament\Resources\TransactionResource\Pages;
 
 use App\Filament\Resources\TransactionResource;
 use App\Models\Transaction;
+use App\Support\ThermalReceipt;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -42,6 +43,11 @@ class CreateTransaction extends CreateRecord
         }
 
         return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->dispatch('print-escpos', data: base64_encode(ThermalReceipt::bytes($this->record)), silent: true);
     }
 
     protected function getRedirectUrl(): string

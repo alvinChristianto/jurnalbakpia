@@ -10,6 +10,7 @@ use App\Models\Iseya;
 use App\Models\OtherProduct;
 use App\Models\Outlet;
 use App\Models\Transaction;
+use App\Support\ThermalReceipt;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Components\Actions\Action;
@@ -720,6 +721,12 @@ class TransactionResource extends Resource
                     ->icon('heroicon-m-clipboard')
                     ->url(fn (Transaction $record) => route('transaction.report', $record))
                     ->openUrlInNewTab(),
+                Tables\Actions\Action::make('cetak')
+                    ->label('Cetak')
+                    ->icon('heroicon-m-printer')
+                    ->action(function (Transaction $record, $livewire): void {
+                        $livewire->dispatch('print-escpos', data: base64_encode(ThermalReceipt::bytes($record)), silent: false);
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
